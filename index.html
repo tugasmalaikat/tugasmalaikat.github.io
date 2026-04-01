@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Nama Malaikat dan Tugasnya</title>
+    <!-- Tailwind CSS untuk Styling Cepat dan Responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Asik untuk Anak-anak -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0fdf4; /* Warna hijau sangat muda, menenangkan */
+            user-select: none; /* Mencegah seleksi teks tidak sengaja */
+        }
+        
+        /* Animasi Transisi Halus */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bounce-click {
+            transition: transform 0.1s;
+        }
+        
+        .bounce-click:active {
+            transform: scale(0.95);
+        }
+
+        .correct-anim {
+            animation: pulseGreen 1s;
+        }
+
+        .wrong-anim {
+            animation: shakeRed 0.5s;
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(74, 222, 128, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+
+        @keyframes shakeRed {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-[#f0fdf4] md:p-4 p-0">
+
+    <!-- Kontainer Utama -->
+    <div id="app" class="w-full h-screen md:h-auto md:min-h-[600px] max-w-4xl bg-white md:rounded-[40px] shadow-2xl overflow-y-auto overflow-x-hidden flex flex-col relative border-b-8 border-t-8 md:border-8 border-green-200 fade-in">
+        <!-- Konten akan dirender oleh JavaScript di sini -->
+    </div>
+
+    <script>
+        // --- DATA MATERI MALAIKAT ---
+        // Menggunakan ikon yang ramah anak dan tidak menyeramkan
+        const malaikatData = [
+            { nama: "Jibril", tugas: "Menyampaikan Wahyu", icon: "📜", color: "bg-blue-100", textColor: "text-blue-700" },
+            { nama: "Mikail", tugas: "Membagi Rezeki dan Hujan", icon: "🌧️", color: "bg-green-100", textColor: "text-green-700" },
+            { nama: "Israfil", tugas: "Meniup Sangkakala", icon: "🎺", color: "bg-yellow-100", textColor: "text-yellow-700" },
+            { nama: "Izrail", tugas: "Mencabut Nyawa", icon: "🍂", color: "bg-purple-100", textColor: "text-purple-700" }, // Daun gugur lebih lembut
+            { nama: "Munkar", tugas: "Menanyai di Alam Kubur", icon: "💬", color: "bg-gray-100", textColor: "text-gray-700" },
+            { nama: "Nakir", tugas: "Menanyai di Alam Kubur", icon: "💬", color: "bg-gray-200", textColor: "text-gray-800" },
+            { nama: "Raqib", tugas: "Mencatat Amal Baik", icon: "⭐", color: "bg-teal-100", textColor: "text-teal-700" },
+            { nama: "Atid", tugas: "Mencatat Amal Buruk", icon: "📓", color: "bg-orange-100", textColor: "text-orange-700" },
+            { nama: "Malik", tugas: "Menjaga Pintu Neraka", icon: "🚪", color: "bg-red-100", textColor: "text-red-700" }, // Perisai diganti pintu agar lebih ramah
+            { nama: "Ridwan", tugas: "Menjaga Pintu Surga", icon: "🌻", color: "bg-pink-100", textColor: "text-pink-700" },
+            { nama: "Harut", tugas: "Malaikat ujian di negeri Babil", icon: "⚖️", color: "bg-indigo-100", textColor: "text-indigo-700" },
+            { nama: "Marut", tugas: "Malaikat ujian di negeri Babil", icon: "⚖️", color: "bg-violet-100", textColor: "text-violet-700" },
+            { nama: "Zabaniyah", tugas: "Menghukum orang jahat di neraka", icon: "🛑", color: "bg-rose-100", textColor: "text-rose-700" }, // Ikon stop agar tidak menyeramkan
+            { nama: "Hamalatul 'Arsy", tugas: "Memikul Singgasana Allah", icon: "✨", color: "bg-amber-100", textColor: "text-amber-700" },
+            { nama: "Mu'aqqibat", tugas: "Menjaga manusia setiap saat", icon: "🛡️", color: "bg-cyan-100", textColor: "text-cyan-700" } // Ikon perisai penjagaan
+        ];
+
+    // --- STATE APLIKASI ---
+    const app = document.getElementById('app');
+    let currentIndex = 0;
+    let quizOptions = [];
+    let correctQuizAnswer = null;
+    let isFirstQuiz = true; // Penanda untuk membacakan cara bermain pertama kali
+
+    // --- PENGATURAN SUARA (TTS) ---
+    let femaleVoice = null;
+    
+    function initVoices() {
+        const voices = window.speechSynthesis.getVoices();
+        // Mencari suara perempuan Indonesia (Google Bahasa Indonesia / Female)
+        femaleVoice = voices.find(v => v.lang === 'id-ID' && (v.name.toLowerCase().includes('google') || v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('perempuan')));
+        
+        // Fallback jika tidak menemukan label perempuan secara spesifik
+        if (!femaleVoice) {
+            femaleVoice = voices.find(v => v.lang.startsWith('id')); 
+        }
+    }
+    
+    // Muat suara secepatnya ketika tersedia
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = initVoices;
+    }
+    initVoices();
+
+    // --- FUNGSI TEXT-TO-SPEECH ---
+    function speak(text, isFirm = false) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); // Hentikan suara sebelumnya
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID';
+            
+            if (femaleVoice) {
+                utterance.voice = femaleVoice;
+            }
+            
+            // Pengaturan Intonasi:
+            // Jika isFirm = true (Untuk kuis & jawaban), pitch agak direndahkan & speed diatur agar terdengar jelas & tegas
+            // Jika isFirm = false (Untuk materi belajar), suara terdengar sedikit lebih lembut & lambat
+            utterance.rate = isFirm ? 0.85 : 0.8; 
+            utterance.pitch = isFirm ? 0.9 : 1.1; 
+            
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // --- RENDER LAYAR BERANDA ---
+    function renderHome() {
+        speak("Selamat datang! Ayo belajar nama malaikat dan tugasnya.");
+        app.innerHTML = `
+            <div class="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 text-center fade-in">
+                <div class="text-7xl sm:text-8xl mb-4 sm:mb-6">👼</div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-green-600 mb-4 leading-tight">
+                    Aplikasi Belajar<br>Malaikat
+                </h1>
+                <p class="text-lg sm:text-xl text-gray-600 mb-8 sm:mb-10">Mari kita mengenal ${malaikatData.length} Malaikat Allah!</p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md px-4 sm:px-0">
+                    <button onclick="startLearn()" class="bounce-click flex-1 bg-green-500 text-white text-xl sm:text-2xl font-bold py-4 px-6 sm:px-8 rounded-3xl shadow-lg hover:bg-green-600 border-b-4 border-green-700">
+                        📖 Belajar
+                    </button>
+                    <button onclick="startQuiz()" class="bounce-click flex-1 bg-blue-500 text-white text-xl sm:text-2xl font-bold py-4 px-6 sm:px-8 rounded-3xl shadow-lg hover:bg-blue-600 border-b-4 border-blue-700">
+                        🎮 Bermain
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    // --- RENDER LAYAR BELAJAR ---
+    function startLearn() {
+        currentIndex = 0;
+        renderLearnCard();
+    }
+
+    function renderLearnCard() {
+        const m = malaikatData[currentIndex];
+        const textToRead = `Malaikat ${m.nama}. Tugasnya, ${m.tugas}.`;
+        speak(textToRead);
+
+        app.innerHTML = `
+            <!-- Header / Nav -->
+            <div class="p-3 sm:p-4 flex justify-between items-center bg-gray-50 border-b-4 border-gray-100">
+                <button onclick="renderHome()" class="bounce-click p-2 sm:p-3 bg-white rounded-full shadow-md text-sm sm:text-xl hover:bg-gray-100">🏠 Kembali</button>
+                <div class="text-base sm:text-lg font-bold text-gray-500">${currentIndex + 1} dari ${malaikatData.length}</div>
+                <button onclick="speak('${textToRead}')" class="bounce-click p-2 sm:p-3 bg-yellow-400 rounded-full shadow-md text-sm sm:text-xl hover:bg-yellow-500">🔊 Dengar</button>
+            </div>
+
+            <!-- Konten Utama -->
+            <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 text-center fade-in ${m.color}">
+                <div class="text-8xl sm:text-9xl mb-4 sm:mb-6 drop-shadow-md">${m.icon}</div>
+                <h2 class="text-4xl sm:text-5xl md:text-6xl font-bold mb-3 sm:mb-4 ${m.textColor}">Malaikat ${m.nama}</h2>
+                <p class="text-xl sm:text-2xl md:text-3xl text-gray-800 font-semibold bg-white px-4 sm:px-6 py-3 sm:py-4 rounded-3xl shadow-sm border-2 border-white mx-4 sm:mx-0">
+                    Tugas: ${m.tugas}
+                </p>
+            </div>
+
+            <!-- Kontrol Navigasi -->
+            <div class="p-4 sm:p-6 bg-white flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
+                <button onclick="prevCard()" class="bounce-click w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gray-200 text-gray-700 text-xl sm:text-2xl font-bold rounded-2xl shadow-sm hover:bg-gray-300 ${currentIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${currentIndex === 0 ? 'disabled' : ''}>
+                    ⬅️ Sebelumnya
+                </button>
+                <button onclick="nextCard()" class="bounce-click w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-green-500 text-white text-xl sm:text-2xl font-bold rounded-2xl shadow-md hover:bg-green-600 border-b-4 border-green-700">
+                    ${currentIndex === malaikatData.length - 1 ? 'Selesai 🏁' : 'Selanjutnya ➡️'}
+                </button>
+            </div>
+        `;
+    }
+
+    function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderLearnCard();
+            }
+    }
+
+    function nextCard() {
+        if (currentIndex < malaikatData.length - 1) {
+            currentIndex++;
+            renderLearnCard();
+        } else {
+            renderHome();
+            speak("Hore! Kamu sudah belajar semua malaikat.");
+        }
+    }
+
+    // --- RENDER LAYAR KUIS (BERMAIN) ---
+    function startQuiz() {
+        isFirstQuiz = true; // Reset instruksi ke true saat baru mau main
+        generateQuiz();
+    }
+
+    function generateQuiz() {
+        // Pilih satu malaikat secara acak sebagai jawaban benar
+        correctQuizAnswer = malaikatData[Math.floor(Math.random() * malaikatData.length)];
+        
+        // Pilih 2 opsi salah
+        quizOptions = [correctQuizAnswer];
+        while (quizOptions.length < 3) {
+            let randomWrong = malaikatData[Math.floor(Math.random() * malaikatData.length)];
+            if (!quizOptions.includes(randomWrong)) {
+                quizOptions.push(randomWrong);
+            }
+        }
+
+        // Acak urutan tombol
+        quizOptions.sort(() => Math.random() - 0.5);
+
+        renderQuizScreen();
+    }
+
+    function renderQuizScreen() {
+        const questionText = `Siapa yang tugasnya, ${correctQuizAnswer.tugas}?`;
+        let textToSpeak = questionText;
+        
+        // Cek jika ini kuis pertama, selipkan cara bermain
+        if (isFirstQuiz) {
+            textToSpeak = `Cara bermain. Aku akan membacakan tugas malaikat. Tugasmu, memilih nama malaikat yang benar dengan menekan tombolnya. ${questionText}`;
+            isFirstQuiz = false; // Set false agar tidak diulang di soal berikutnya
+        }
+        
+        // Membacakan soal dengan intonasi tegas (isFirm = true)
+        speak(textToSpeak, true);
+
+        app.innerHTML = `
+            <div class="p-3 sm:p-4 bg-blue-50 border-b-4 border-blue-100 flex justify-between items-center">
+                <button onclick="renderHome()" class="bounce-click p-2 sm:p-3 bg-white rounded-full shadow-md text-sm sm:text-xl hover:bg-gray-100">🏠 Kembali</button>
+                <div class="font-bold text-blue-500 text-lg sm:text-xl">🎮 Mari Bermain</div>
+                <button onclick="speak('${textToSpeak}', true)" class="bounce-click p-2 sm:p-3 bg-yellow-400 rounded-full shadow-md text-sm sm:text-xl hover:bg-yellow-500">🔊 Baca</button>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 fade-in bg-white">
+                <div class="text-6xl sm:text-7xl mb-3 sm:mb-4">${correctQuizAnswer.icon}</div>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-center text-gray-800 mb-6 sm:mb-8 leading-relaxed">
+                    Siapa yang tugasnya <br> <span class="text-blue-600 bg-blue-100 px-3 sm:px-4 py-2 rounded-2xl inline-block mt-2">${correctQuizAnswer.tugas}</span> ?
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full max-w-2xl px-2 sm:px-0">
+                    ${quizOptions.map((opt, index) => `
+                        <button id="btn-quiz-${index}" onclick="checkAnswer('${opt.nama}', ${index})" class="bounce-click text-2xl sm:text-3xl font-bold py-4 sm:py-6 px-4 bg-gray-100 rounded-3xl shadow-md hover:bg-gray-200 border-b-4 border-gray-300">
+                            ${opt.nama}
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function checkAnswer(selectedName, btnIndex) {
+        const btn = document.getElementById(`btn-quiz-${btnIndex}`);
+        
+        if (selectedName === correctQuizAnswer.nama) {
+            // Jawaban Benar
+            btn.classList.remove('bg-gray-100', 'border-gray-300');
+            btn.classList.add('bg-green-500', 'text-white', 'border-green-700', 'correct-anim');
+            
+            // Intonasi tegas, senang, dan jelas menggunakan koma & tanda seru
+            speak(`Tepat sekali! Jawabanmu, benar. Malaikat ${correctQuizAnswer.nama}, tugasnya ${correctQuizAnswer.tugas}.`, true);
+            
+            // Lanjut ke soal berikutnya setelah jeda sedikit lebih lama untuk mendengar suara tuntas
+            setTimeout(() => {
+                generateQuiz();
+            }, 4000); 
+        } else {
+            // Jawaban Salah
+            btn.classList.add('wrong-anim');
+            
+            // Intonasi tegas mengingatkan, namun memberi semangat
+            speak("Teng tong! Maaf, jawabanmu kurang tepat. Ayo, coba perhatikan lagi!", true);
+            
+            setTimeout(() => {
+                btn.classList.remove('wrong-anim');
+            }, 500);
+        }
+    }
+
+    // --- INISIALISASI ---
+        renderHome();
+
+    </script>
+</body>
+</html>
